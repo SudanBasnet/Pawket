@@ -1,4 +1,6 @@
 import { Stack } from "expo-router";
+import { useEffect } from "react";
+import { ActivityIndicator } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import {
@@ -8,6 +10,8 @@ import {
   Nunito_900Black,
 } from "@expo-google-fonts/nunito";
 import { useTheme } from "@/theme";
+import { useWallet, boot } from "@/stores/wallet";
+import { Screen, Button, Hint } from "@/components/common/ui";
 export default function Layout() {
   const [ready, error] = useFonts({
       Nunito_600SemiBold,
@@ -15,7 +19,21 @@ export default function Layout() {
       Nunito_900Black,
     }),
     t = useTheme();
-  if (!ready && !error) return null;
+  const loaded = useWallet((s) => s.loaded),
+    failed = useWallet((s) => s.failed),
+    started = useWallet((s) => s.data.settings.ready);
+  useEffect(() => {
+    boot();
+  }, []);
+  if (failed)
+    return (
+      <Screen title="Wallet unavailable">
+        <Hint>Couldn’t read local storage. Your data has not been reset.</Hint>
+        <Button label="Retry" onPress={boot} />
+      </Screen>
+    );
+  if (!loaded || (!ready && !error))
+    return <ActivityIndicator style={{ flex: 1 }} />;
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <StatusBar style={t.dark ? "light" : "dark"} />
@@ -24,7 +42,21 @@ export default function Layout() {
           headerShown: false,
           contentStyle: { backgroundColor: t.bg },
         }}
-      />
+      >
+        <Stack.Protected guard={!started}>
+          <Stack.Screen name="onboarding/index" />
+        </Stack.Protected>
+        <Stack.Protected guard={started}>
+          {[
+            "(tabs)",
+            "transactions/details",
+            "transactions/edit",
+            "settings/categories",
+          ].map((name) => (
+            <Stack.Screen key={name} name={name} />
+          ))}
+        </Stack.Protected>
+      </Stack>
     </GestureHandlerRootView>
   );
 }
