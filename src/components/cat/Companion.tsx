@@ -1,3 +1,4 @@
+import { Sparks } from "./Sparks";
 import { play } from "@/services/audio/SoundManager";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { View } from "react-native";
@@ -43,25 +44,28 @@ function Active({ hour }: { hour: number }) {
           : "meow"
     : reaction.action;
   const mood: Mood =
-    action === "annoy"
-      ? "Annoyed"
-      : action === "sleep"
-        ? "Sleepy"
-        : action === "legendary"
-          ? "Celebrating"
-          : action === "play"
-            ? "Playful"
-            : action === "jump"
-              ? "Excited"
-              : action === "ignore"
-                ? "Confused"
-                : temperament(w, hour);
+    action === "drama" || (msg && event === "warning")
+      ? "Concerned"
+      : action === "annoy"
+        ? "Annoyed"
+        : action === "sleep"
+          ? "Sleepy"
+          : action === "legendary"
+            ? "Celebrating"
+            : action === "play"
+              ? "Playful"
+              : action === "jump"
+                ? "Excited"
+                : action === "ignore"
+                  ? "Confused"
+                  : temperament(w, hour);
   useEffect(() => {
     if (!msg) return;
     const timer = setTimeout(() => say(""), 4200);
     return () => clearTimeout(timer);
   }, [msg]);
   useEffect(() => {
+    if (msg) return;
     const timer = setTimeout(
       () =>
         set({
@@ -80,7 +84,7 @@ function Active({ hour }: { hour: number }) {
           : 1550,
     );
     return () => clearTimeout(timer);
-  }, [action, cycle]);
+  }, [action, cycle, msg]);
   const interact = useCallback(
     (n: number, special?: Action) => {
       const now = Date.now();
@@ -157,21 +161,8 @@ function Active({ hour }: { hour: number }) {
             accessibilityHint="Tap, double tap, hold or stroke across"
             onAccessibilityTap={() => interact(1)}
           >
-            {(action === "money" ||
-              action === "legendary" ||
-              (w.settings.mode === "Chaos" && action !== "idle")) && (
-              <Txt
-                style={{ position: "absolute", top: -2, right: 0 }}
-                size={22}
-              >
-                {action === "money"
-                  ? "💸"
-                  : action === "legendary"
-                    ? "🏆"
-                    : "✨"}
-              </Txt>
-            )}
             <Mascot action={action} mood={mood} cycle={cycle} size={132} />
+            <Sparks action={action} key={action + cycle} />
           </View>
         </GestureDetector>
         <View style={{ flex: 1, gap: 7 }}>

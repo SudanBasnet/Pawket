@@ -77,6 +77,7 @@ export default function Statistics() {
               </Txt>
             </Row>
             <Progress
+              track={t.red}
               color={t.green}
               percent={ratio(s.income, s.income + s.expense)}
             />

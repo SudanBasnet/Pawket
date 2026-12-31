@@ -60,7 +60,10 @@ export function reward(w: Wallet, today = day()) {
   const { earned } = rank(w),
     eligible = new Set<string>();
   if (w.transactions.length) eligible.add("first");
-  for (const x of w.transactions) eligible.add(x.kind.toLowerCase());
+  for (const x of w.transactions) {
+    eligible.add(x.kind.toLowerCase());
+    if (eligible.has("income") && eligible.has("expense")) break;
+  }
   if (w.savings_goals.length) eligible.add("goal");
   const days = streak(
     w.daily_activity.map((x) => x.id),
@@ -105,6 +108,8 @@ export function reward(w: Wallet, today = day()) {
       }[id]
     )
       eligible.add(id);
+  if (eligible.has("budget") && w.settings.celebratedMonth !== last)
+    w = { ...w, settings: { ...w.settings, celebratedMonth: last } };
   const unlocked = badges.filter(
     (x) => eligible.has(x.id) && !earned.has(x.id),
   );

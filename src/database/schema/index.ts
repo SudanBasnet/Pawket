@@ -9,6 +9,10 @@ const date = z.iso.date().refine((s) => day(new Date(s + "T12:00")) === s);
 export const modes = ["Professional", "Fun", "Chaos"] as const;
 const prefs = z.strictObject({
   ready: z.boolean(),
+  celebratedMonth: z
+    .string()
+    .regex(/^\d{4}-\d{2}$/)
+    .optional(),
   currency,
   openings: z.partialRecord(currency, z.int().min(-MAX).max(MAX)),
   mode: z.enum(modes),

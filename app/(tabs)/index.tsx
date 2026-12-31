@@ -2,15 +2,13 @@ import { Companion } from "@/components/cat/Companion";
 import { Pressable, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
-import {
-  Volume2,
-  VolumeX,
-  Eye,
-  EyeOff,
-  ArrowDownLeft,
-  ArrowUpRight,
-  Flame,
-} from "lucide-react-native";
+import Volume2 from "lucide-react-native/icons/volume-2";
+import VolumeX from "lucide-react-native/icons/volume-x";
+import Eye from "lucide-react-native/icons/eye";
+import EyeOff from "lucide-react-native/icons/eye-off";
+import ArrowDownLeft from "lucide-react-native/icons/arrow-down-left";
+import ArrowUpRight from "lucide-react-native/icons/arrow-up-right";
+import Flame from "lucide-react-native/icons/flame";
 import {
   Button,
   Card,
@@ -22,7 +20,7 @@ import {
   Txt,
 } from "@/components/common/ui";
 import { List } from "@/components/transactions/List";
-import { useWallet, preferences } from "@/stores/wallet";
+import { useWallet, preferences, demo } from "@/stores/wallet";
 import { ledger, streak, day } from "@/features/finance";
 import { useClock } from "@/hooks/useClock";
 import { useTheme } from "@/theme";
@@ -41,7 +39,7 @@ export default function Home() {
       <Row>
         <View style={{ flex: 1 }}>
           <Txt size={14} color={t.primary} bold>
-            PAWKET
+            {demo ? "PAWKET · DEMO" : "PAWKET"}
           </Txt>
           <Txt size={25}>
             Good {hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"}
@@ -136,16 +134,22 @@ export default function Home() {
       <Card>
         <Row>
           <Flame color={t.gold} size={21} />
-          <Txt bold>{streak(w.daily_activity.map((x) => x.id))} day streak</Txt>
+          <Txt bold style={{ flex: 1 }}>
+            {streak(w.daily_activity.map((x) => x.id))} day streak
+          </Txt>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push("/achievements")}
+            style={{ minHeight: 44, justifyContent: "center" }}
+          >
+            <Txt color={t.primary} bold>
+              Badges ›
+            </Txt>
+          </Pressable>
         </Row>
-        <Button
-          label="Badges & rewards"
-          kind="soft"
-          onPress={() => router.push("/achievements")}
-        />
-        <Button
-          label="Monthly budget"
-          kind="soft"
+        <SectionLink
+          title="Monthly budget"
+          value={budget ? budget.percent + "%" : "Set limit"}
           onPress={() => router.push("/budgets")}
         />
         {budget ? (
@@ -168,16 +172,17 @@ export default function Home() {
         ) : (
           <Hint>No limit set</Hint>
         )}
-        <Button
-          label="Savings goals"
-          kind="soft"
+        <SectionLink
+          title="Savings goals"
+          value={goal ? goal.percent + "%" : "New goal"}
           onPress={() => router.push("/savings")}
         />
         {goal ? (
           <>
             <Progress color={t.green} percent={goal.percent} />
             <Hint>
-              {goal.icon} {goal.name} · {goal.percent}%
+              {goal.icon} {goal.name} · {show(goal.saved)} of{" "}
+              {show(goal.amount)}
             </Hint>
           </>
         ) : (
@@ -206,5 +211,29 @@ export default function Home() {
         )}
       </Card>
     </Screen>
+  );
+}
+
+function SectionLink({
+  title,
+  value,
+  onPress,
+}: {
+  title: string;
+  value: string;
+  onPress: () => void;
+}) {
+  const t = useTheme();
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress}>
+      <Row style={{ minHeight: 44, borderTopWidth: 1, borderTopColor: t.line }}>
+        <Txt bold style={{ flex: 1 }}>
+          {title}
+        </Txt>
+        <Txt bold color={t.primary}>
+          {value} ›
+        </Txt>
+      </Row>
+    </Pressable>
   );
 }

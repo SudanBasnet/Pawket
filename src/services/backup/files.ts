@@ -37,7 +37,10 @@ export async function pickBackup() {
       throw Error("Unsupported file size");
     return decode(await file.text());
   } finally {
-    if (file.uri.startsWith(Paths.cache.uri + "/") && file.exists)
+    if (
+      file.uri.startsWith(Paths.cache.uri.replace(/\/$/, "") + "/") &&
+      file.exists
+    )
       file.delete();
   }
 }

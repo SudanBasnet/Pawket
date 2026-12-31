@@ -15,7 +15,8 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
-import { ChevronLeft, type LucideIcon } from "lucide-react-native";
+import ChevronLeft from "lucide-react-native/icons/chevron-left";
+import { type LucideIcon } from "lucide-react-native";
 import Animated, { LinearTransition } from "react-native-reanimated";
 import { appearance, fonts, spacing, useTheme } from "@/theme";
 export function Txt({
@@ -250,9 +251,11 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
 }
 export function Choices<T extends string>({
   items,
+  more,
   value,
   change,
 }: {
+  more?: () => void;
   items: readonly T[];
   value: string;
   change: (v: T) => void;
@@ -270,6 +273,7 @@ export function Choices<T extends string>({
             change(x);
           }}
           style={{
+            maxWidth: "100%",
             paddingHorizontal: 13,
             minHeight: 44,
             justifyContent: "center",
@@ -282,6 +286,22 @@ export function Choices<T extends string>({
           </Txt>
         </Pressable>
       ))}
+      {more && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="More categories"
+          style={{
+            minHeight: 44,
+            justifyContent: "center",
+            paddingHorizontal: 12,
+          }}
+          onPress={more}
+        >
+          <Txt bold color={t.primary}>
+            More…
+          </Txt>
+        </Pressable>
+      )}
     </Row>
   );
 }
@@ -309,7 +329,9 @@ export function Toggle({
 export function Progress({
   percent,
   color,
+  track,
 }: {
+  track?: string;
   percent: number;
   color?: string;
 }) {
@@ -321,7 +343,7 @@ export function Progress({
       accessibilityValue={{ text: percent + "%" }}
       style={{
         height: 10,
-        backgroundColor: t.line,
+        backgroundColor: track ?? t.line,
         borderRadius: 9,
         overflow: "hidden",
       }}

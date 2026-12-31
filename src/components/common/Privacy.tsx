@@ -1,6 +1,6 @@
 import { type PropsWithChildren, useEffect, useRef, useState } from "react";
 import { AppState, Modal, View, Keyboard } from "react-native";
-import { LockKeyhole } from "lucide-react-native";
+import LockKeyhole from "lucide-react-native/icons/lock-keyhole";
 import { useWallet } from "@/stores/wallet";
 import { authenticate } from "@/services/authentication";
 import { useTheme } from "@/theme";

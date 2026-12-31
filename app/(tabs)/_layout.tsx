@@ -1,13 +1,11 @@
 import { play } from "@/services/audio/SoundManager";
 import { Tabs } from "expo-router";
 import { View } from "react-native";
-import {
-  House,
-  ArrowLeftRight,
-  Plus,
-  ChartNoAxesColumn,
-  Settings,
-} from "lucide-react-native";
+import House from "lucide-react-native/icons/house";
+import ArrowLeftRight from "lucide-react-native/icons/arrow-left-right";
+import Plus from "lucide-react-native/icons/plus";
+import ChartNoAxesColumn from "lucide-react-native/icons/chart-no-axes-column";
+import Settings from "lucide-react-native/icons/settings";
 import { fonts, useTheme } from "@/theme";
 const screens = [
   ["index", "Home", House],

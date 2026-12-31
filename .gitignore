@@ -29,3 +29,13 @@ GoogleService-Info.plist
 *.ipa
 *.tsbuildinfo
 expo-env.d.ts
+
+*.provisionprofile
+*.cer
+*.pfx
+*.secret
+*.orig
+*.bak
+*.hbc
+.npmrc
+.expo-shared/

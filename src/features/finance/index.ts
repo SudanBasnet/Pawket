@@ -72,7 +72,7 @@ export function ratio(a: number, b: number) {
 export function totals(list: Entry[]) {
   let income = 0,
     expense = 0;
-  const byCategory: Record<string, number> = {};
+  const byCategory: Record<string, number> = Object.create(null);
   for (const tx of list)
     if (tx.kind === "Income") income += tx.amount;
     else {

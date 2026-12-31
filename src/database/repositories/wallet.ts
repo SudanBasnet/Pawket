@@ -76,7 +76,25 @@ export function repository(db: Database, awards: string[] = []) {
     return validate(schema.parse(result));
   }
   function save(next: Wallet, old?: Wallet) {
-    const w = validate(schema.parse(next));
+    // Mutations use immutable snapshots. Only re-parse tables whose identity changed.
+    const w = old ? { ...old } : validate(schema.parse(next));
+    if (old) {
+      for (const key of tables)
+        if (next[key] !== old[key])
+          Object.assign(w, { [key]: schema.shape[key].parse(next[key]) });
+      if (
+        (
+          [
+            "transactions",
+            "categories",
+            "budgets",
+            "savings_goals",
+            "savings_contributions",
+          ] as const
+        ).some((k) => old[k] !== next[k])
+      )
+        validate(w);
+    }
     // Keep unchanged rows by identity for incremental writes.
     if (old)
       for (const key of tables) {

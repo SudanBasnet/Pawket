@@ -9,7 +9,8 @@ export default function Details() {
   const { id } = useLocalSearchParams(),
     w = useWallet((s) => s.data),
     x = w.transactions.find((a) => a.id === id);
-  if (!x) return <Screen back title="Transaction unavailable" />;
+  if (!x || x.currency !== w.settings.currency)
+    return <Screen back title="Transaction unavailable" />;
   return (
     <Screen title={x.kind} back>
       <Card>

@@ -133,7 +133,11 @@ export function Mascot({
       transform: [
         { translateX: x * scale },
         { translateY: y * scale },
-        { rotate: r * scale * (Math.abs(r) > 45 ? 1 / scale : 1) + "deg" },
+        {
+          rotate:
+            r * (["roll", "legendary", "spin"].includes(action) ? 1 : scale) +
+            "deg",
+        },
         { scale: 1 + z },
         { scaleY: 1 + 0.025 * breathe },
       ],
