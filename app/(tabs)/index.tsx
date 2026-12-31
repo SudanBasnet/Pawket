@@ -138,7 +138,11 @@ export default function Home() {
           <Flame color={t.gold} size={21} />
           <Txt bold>{streak(w.daily_activity.map((x) => x.id))} day streak</Txt>
         </Row>
-        <Txt bold>Monthly budget</Txt>
+        <Button
+          label="Monthly budget"
+          kind="soft"
+          onPress={() => router.push("/budgets")}
+        />
         {budget ? (
           <>
             <Progress
@@ -159,7 +163,11 @@ export default function Home() {
         ) : (
           <Hint>No limit set</Hint>
         )}
-        <Txt bold>Savings</Txt>
+        <Button
+          label="Savings goals"
+          kind="soft"
+          onPress={() => router.push("/savings")}
+        />
         {goal ? (
           <>
             <Progress color={t.green} percent={goal.percent} />

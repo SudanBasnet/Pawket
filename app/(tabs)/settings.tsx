@@ -43,6 +43,16 @@ export default function Settings() {
         kind="soft"
         onPress={() => router.push("/settings/sound")}
       />
+      <Button
+        label="Monthly budgets"
+        kind="soft"
+        onPress={() => router.push("/budgets")}
+      />
+      <Button
+        label="Savings goals"
+        kind="soft"
+        onPress={() => router.push("/savings")}
+      />
     </Screen>
   );
 }

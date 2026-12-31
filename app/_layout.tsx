@@ -54,6 +54,8 @@ export default function Layout() {
             "transactions/details",
             "transactions/edit",
             "settings/categories",
+            "budgets/index",
+            "savings/index",
             "settings/sound",
           ].map((name) => (
             <Stack.Screen key={name} name={name} />
