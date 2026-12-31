@@ -1,4 +1,5 @@
-import { Image, Pressable, View } from "react-native";
+import { Companion } from "@/components/cat/Companion";
+import { Pressable, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import {
@@ -30,7 +31,6 @@ export default function Home() {
     now = useClock(),
     hour = now.getHours(),
     w = useWallet((s) => s.data),
-    msg = useWallet((s) => s.message),
     { budget, balance, entries, month, format, c, goals } = ledger(w, day(now));
   const { sound, hidden } = w.settings,
     EyeIcon = hidden ? EyeOff : Eye,
@@ -116,17 +116,7 @@ export default function Home() {
           ))}
         </Row>
       </LinearGradient>
-      <Card style={{ backgroundColor: t.tint }}>
-        <Row>
-          <Image
-            source={require("../../assets/icons/foreground.png")}
-            style={{ width: 108, height: 108 }}
-          />
-          <Txt style={{ flex: 1 }}>
-            {msg || w.cat_profile.name + " is on wallet duty."}
-          </Txt>
-        </Row>
-      </Card>
+      <Companion hour={hour} />
       <Row>
         <Button
           flex

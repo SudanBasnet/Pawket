@@ -1,3 +1,4 @@
+import { Mascot } from "@/components/cat/Mascot";
 import { useRef, useState } from "react";
 import { Pressable, View } from "react-native";
 import { router } from "expo-router";
@@ -101,7 +102,7 @@ export function TransactionForm({
                 ).length > 1
               ? "food"
               : kind;
-    say(quip(event));
+    say(quip(event), event);
     router.dismissAll();
     router.navigate("/");
   }
@@ -174,9 +175,12 @@ export function TransactionForm({
         change={(v) => select(cats.find((x) => x.name === v)!.id)}
       />
       {!!error && (
-        <Txt accessibilityRole="alert" color={t.red}>
-          {error}
-        </Txt>
+        <Row>
+          <Mascot size={60} action="annoy" mood="Confused" />
+          <Txt style={{ flex: 1 }} accessibilityRole="alert" color={t.red}>
+            {error}
+          </Txt>
+        </Row>
       )}
       <Button label={"Save " + kind.toLowerCase()} onPress={save} />
       <Card>
