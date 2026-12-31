@@ -12,9 +12,10 @@
     "test": "node --import tsx --test tests/*.test.ts",
     "check": "npm run typecheck && npm run lint && npm test",
     "web:dev": "expo start --web --localhost --port 8083",
-    "build:web": "expo export --platform web --output-dir dist/web",
+    "build:web": "expo export --platform web --output-dir dist/web && node scripts/cache-web.mjs",
     "web": "npm run build:web && npm run preview:web",
-    "preview:web": "node scripts/serve-web.mjs"
+    "preview:web": "node scripts/serve-web.mjs",
+    "test:web": "npm run build:web && playwright test"
   },
   "dependencies": {
     "@expo-google-fonts/nunito": "^0.4.2",
@@ -55,6 +56,7 @@
     "zustand": "^5.1.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@resvg/resvg-js": "^2.6.2",
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",

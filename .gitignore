@@ -39,3 +39,5 @@ expo-env.d.ts
 *.hbc
 .npmrc
 .expo-shared/
+test-results/
+playwright-report/

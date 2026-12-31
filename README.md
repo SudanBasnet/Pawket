@@ -2,11 +2,35 @@
 
 **Your wallet has feelings.**
 
-Pawket is an offline iOS and Android wallet with a small ginger sidekick. Track income, expenses, recurring monthly limits and savings goals. Tap, double tap, hold or stroke the cat. Earn badges and dress it up without changing any financial records.
+Pawket is an offline iOS, Android and browser wallet with a small ginger sidekick. Track income, expenses, recurring monthly limits and savings goals. Tap, double tap, hold or stroke the cat. Earn badges and dress it up without changing any financial records.
 
 The app uses Expo SDK 58, React Native, strict TypeScript and Expo Router. It has no account, backend, ad service, analytics SDK or remote content feed. Release builds include their JavaScript, fonts, artwork and audio. Only installation, development tools, optional build services and user-selected sharing destinations may need a connection.
 
-## Start on a MacBook
+## Run Pawket in a browser
+
+Use Node.js 24 and a regular Chrome window on your Mac. No phone, simulator or Expo account is required.
+
+```sh
+cd "$HOME/Lab/Pawket"
+git switch develop
+npm ci
+npm run web
+```
+
+Open [Pawket on localhost](http://localhost:4173). The command exports the app and serves the files only on this Mac. After the first successful visit and service worker installation, the browser can launch it offline. Use the same address each time. Stop the server with Control-C. To serve a previously exported build again, run `npm run preview:web`. After rebuilding, close any old Pawket tabs and reopen to allow the updated service worker to take over.
+
+**Back up before clearing browser data.** Each browser profile, host and port has its own SQLite wallet. The browser wallet does not sync to the phone. Use one Pawket tab at a time. Private browsing, deleting site storage or browser storage eviction can remove your records. Settings → Backup, restore & reset lets you download unencrypted JSON and CSV files. To move a wallet between platforms, choose a JSON backup, review the preview and confirm replacement. The destination's biometric lock setting stays in place.
+
+The browser version supports date and time inputs, pointer gestures, keyboard-accessible controls and sound after interaction. Biometric locking and native haptics remain mobile features. A full offline test was performed with Chromium. Other browsers must support WebAssembly, cross-origin isolation, shared memory and the origin private file system in workers.
+
+### Browser development and checks
+
+- `npm run web:dev` starts Metro with live reload on port 8083. It has separate storage and needs the development server. Use `npm run web` for offline testing.
+- `npm run build:web` writes the browser app to `dist/web`. The generated service worker caches the exported application files only. No wallet data is sent to the local server.
+- For a different static host, serve this directory at the root over HTTPS, serve WASM as `application/wasm`, route document requests to `index.html` and send `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp` on responses. Opening the HTML directly from disk will not work.
+- For repeatable browser checks, run `npx playwright install chromium` once and then `npm run test:web`. The tests start an isolated preview on port 4193 and create disposable wallets. To use a Chromium binary already installed, set `PAWKET_CHROMIUM` to its executable path.
+
+## Start a native build on a MacBook
 
 Use Node.js 24 with npm. Tests use Node's built-in SQLite module. Install full Xcode with an iOS simulator runtime and CocoaPods for iOS. For Android, install Android Studio with an SDK, platform tools, emulator and the JDK supported by the generated Gradle project. Set up [Expo's native development environment](https://docs.expo.dev/get-started/set-up-your-environment/) for the target device.
 
@@ -133,11 +157,12 @@ Open a JSON file up to 32 MB, review its summary and explicitly confirm replacem
 npm run check
 npx expo install --check
 npx expo-doctor
-EXPO_OFFLINE=1 npx expo export --platform all
+EXPO_OFFLINE=1 npx expo export --platform ios --platform android --output-dir dist/mobile
+npm run build:web
 npm audit
 ```
 
-The tests use Node SQLite for actual SQL, migrations, file-backed reopen and rollback. A successful export checks both JavaScript bundles and assets. It does not compile native binaries. Before shipping, test both devices, including VoiceOver or TalkBack, large text, reduced motion, dark mode, rapid taps, biometric cancellation and restoration from a disposable backup. Track advisories in the Expo fingerprint and React Native SVG dependency trees. Recheck after compatible upstream updates.
+The tests use Node SQLite for actual SQL, migrations, file-backed reopen and rollback. A successful export checks the platform bundles and assets. It does not compile native binaries. Before shipping, test both devices, including VoiceOver or TalkBack, large text, reduced motion, dark mode, rapid taps, biometric cancellation and restoration from a disposable backup. Track advisories in the Expo fingerprint and React Native SVG dependency trees. Recheck after compatible upstream updates.
 
 ### Future store deployment
 

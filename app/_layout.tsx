@@ -1,3 +1,4 @@
+import { WalletFrame } from "@/components/common/WalletFrame";
 import { Privacy } from "@/components/common/Privacy";
 import { Celebration } from "@/components/animations/Celebration";
 import { visit, useWallet, boot } from "@/stores/wallet";
@@ -54,35 +55,37 @@ export default function Layout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <StatusBar style={t.dark ? "light" : "dark"} />
-      <Privacy>
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: t.bg },
-          }}
-        >
-          <Stack.Protected guard={!started}>
-            <Stack.Screen name="onboarding/index" />
-          </Stack.Protected>
-          <Stack.Protected guard={started}>
-            {[
-              "(tabs)",
-              "transactions/details",
-              "transactions/edit",
-              "settings/categories",
-              "settings/backup",
-              "achievements/index",
-              "achievements/closet",
-              "budgets/index",
-              "savings/index",
-              "settings/sound",
-            ].map((name) => (
-              <Stack.Screen key={name} name={name} />
-            ))}
-          </Stack.Protected>
-        </Stack>
-        <Celebration />
-      </Privacy>
+      <WalletFrame intro={!started}>
+        <Privacy>
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: t.bg },
+            }}
+          >
+            <Stack.Protected guard={!started}>
+              <Stack.Screen name="onboarding/index" />
+            </Stack.Protected>
+            <Stack.Protected guard={started}>
+              {[
+                "(tabs)",
+                "transactions/details",
+                "transactions/edit",
+                "settings/categories",
+                "settings/backup",
+                "achievements/index",
+                "achievements/closet",
+                "budgets/index",
+                "savings/index",
+                "settings/sound",
+              ].map((name) => (
+                <Stack.Screen key={name} name={name} />
+              ))}
+            </Stack.Protected>
+          </Stack>
+          <Celebration />
+        </Privacy>
+      </WalletFrame>
     </GestureHandlerRootView>
   );
 }

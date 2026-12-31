@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Image, Platform } from "react-native";
+import { Image, Platform, useWindowDimensions, View } from "react-native";
 import {
   Button,
   Card,
@@ -21,6 +21,8 @@ export default function Intro() {
     [opening, setOpening] = useState(""),
     [budget, setBudget] = useState(""),
     [error, setError] = useState("");
+  const { width, height } = useWindowDimensions();
+  const wide = Platform.OS === "web" && width >= 930 && height >= 720;
   function start() {
     const initial = parseMoney(opening || "0", c, true),
       limit = parseMoney(budget || "0", c);
@@ -57,18 +59,20 @@ export default function Intro() {
   }
   return (
     <Screen>
-      <Card style={{ alignItems: "center", backgroundColor: t.tint, gap: 2 }}>
-        <Image
-          source={require("../../assets/icons/foreground.png")}
-          style={{ width: 142, height: 142 }}
-        />
-        <Txt size={36} color={t.primary}>
-          Pawket
-        </Txt>
-        <Txt bold>Your wallet has feelings.</Txt>
-      </Card>
+      {!wide && (
+        <Card style={{ alignItems: "center", backgroundColor: t.tint, gap: 2 }}>
+          <Image
+            source={require("../../assets/icons/foreground.png")}
+            style={{ width: 142, height: 142 }}
+          />
+          <Txt size={36} color={t.primary}>
+            Pawket
+          </Txt>
+          <Txt bold>Your wallet has feelings.</Txt>
+        </Card>
+      )}
       <Card>
-        <Txt size={20} bold>
+        <Txt size={wide ? 26 : 20} bold>
           Meet your pocket companion
         </Txt>
         <Hint>
@@ -82,20 +86,26 @@ export default function Intro() {
         />
         <Txt bold>Currency</Txt>
         <Choices items={currencies} value={c} change={setC} />
-        <Field
-          label="Opening balance · optional"
-          placeholder="0"
-          keyboardType="numbers-and-punctuation"
-          value={opening}
-          onChangeText={setOpening}
-        />
-        <Field
-          label="Monthly budget · optional"
-          placeholder="No limit"
-          keyboardType="decimal-pad"
-          value={budget}
-          onChangeText={setBudget}
-        />
+        <View style={{ flexDirection: wide ? "row" : "column", gap: 12 }}>
+          <View style={{ flex: wide ? 1 : undefined }}>
+            <Field
+              label="Opening balance · optional"
+              placeholder="0"
+              keyboardType="numbers-and-punctuation"
+              value={opening}
+              onChangeText={setOpening}
+            />
+          </View>
+          <View style={{ flex: wide ? 1 : undefined }}>
+            <Field
+              label="Monthly budget · optional"
+              placeholder="No limit"
+              keyboardType="decimal-pad"
+              value={budget}
+              onChangeText={setBudget}
+            />
+          </View>
+        </View>
         <Txt bold>Pick a personality</Txt>
         <Choices items={modes} value={mode} change={setMode} />
         <Hint>

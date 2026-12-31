@@ -1,6 +1,6 @@
 import { play } from "@/services/audio/SoundManager";
 import { Tabs } from "expo-router";
-import { View } from "react-native";
+import { View, Platform } from "react-native";
 import House from "lucide-react-native/icons/house";
 import ArrowLeftRight from "lucide-react-native/icons/arrow-left-right";
 import Plus from "lucide-react-native/icons/plus";
@@ -23,7 +23,12 @@ export default function Navigation() {
         headerShown: false,
         tabBarActiveTintColor: t.primary,
         tabBarInactiveTintColor: t.muted,
-        tabBarStyle: { backgroundColor: t.card, borderTopColor: t.line },
+        tabBarStyle: {
+          backgroundColor: t.card,
+          borderTopColor: t.line,
+          ...(Platform.OS === "web" ? { height: 70, paddingVertical: 9 } : {}),
+        },
+        tabBarLabelPosition: "below-icon",
         tabBarLabelStyle: { fontFamily: fonts.bold, fontSize: 10 },
       }}
     >
@@ -34,6 +39,8 @@ export default function Navigation() {
           options={{
             title,
             tabBarShowLabel: name !== "add",
+            tabBarAccessibilityLabel: title,
+            tabBarLabel: name === "add" ? () => null : undefined,
             tabBarIcon: ({ color }) =>
               name === "add" ? (
                 <View
