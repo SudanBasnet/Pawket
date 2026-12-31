@@ -9,7 +9,7 @@
     "android": "expo run:android",
     "lint": "eslint app src tests",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/*.test.ts",
+    "test": "node --import tsx --test tests/*.test.ts",
     "check": "npm run typecheck && npm run lint && npm test"
   },
   "dependencies": {
