@@ -53,6 +53,16 @@ export default function Settings() {
         kind="soft"
         onPress={() => router.push("/savings")}
       />
+      <Button
+        label="Achievements"
+        kind="soft"
+        onPress={() => router.push("/achievements")}
+      />
+      <Button
+        label="Cat studio"
+        kind="soft"
+        onPress={() => router.push("/achievements/closet")}
+      />
     </Screen>
   );
 }

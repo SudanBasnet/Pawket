@@ -139,6 +139,11 @@ export default function Home() {
           <Txt bold>{streak(w.daily_activity.map((x) => x.id))} day streak</Txt>
         </Row>
         <Button
+          label="Badges & rewards"
+          kind="soft"
+          onPress={() => router.push("/achievements")}
+        />
+        <Button
           label="Monthly budget"
           kind="soft"
           onPress={() => router.push("/budgets")}
