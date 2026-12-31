@@ -1,6 +1,9 @@
+import { Alert } from "react-native";
+import { authenticate } from "@/services/authentication";
 import { router } from "expo-router";
 import {
   Button,
+  Toggle,
   Card,
   Choices,
   Hint,
@@ -13,6 +16,31 @@ export default function Settings() {
   const p = useWallet((s) => s.data.settings);
   return (
     <Screen title="Settings">
+      <Card>
+        <Txt bold>Privacy</Txt>
+        <Toggle
+          label="Hide balances"
+          value={p.hidden}
+          change={(hidden) => preferences({ hidden })}
+        />
+        <Toggle
+          label="Biometric app lock"
+          value={p.lock}
+          change={async (lock) => {
+            if (await authenticate(lock)) preferences({ lock });
+            else
+              Alert.alert(
+                "Lock unchanged",
+                "Use a device with enrolled Face ID or fingerprint. Authentication must succeed before changing this setting.",
+              );
+          }}
+        />
+        <Hint>
+          Locks when Pawket enters the background. Device passcode fallback may
+          be available. The lock protects app access. Files and database
+          contents are not encrypted by Pawket.
+        </Hint>
+      </Card>
       <Card>
         <Txt bold>Wallet currency</Txt>
         <Hint>
@@ -62,6 +90,11 @@ export default function Settings() {
         label="Cat studio"
         kind="soft"
         onPress={() => router.push("/achievements/closet")}
+      />
+      <Button
+        label="Backup, restore & reset"
+        kind="soft"
+        onPress={() => router.push("/settings/backup")}
       />
     </Screen>
   );
