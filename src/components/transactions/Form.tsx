@@ -1,3 +1,4 @@
+import { play } from "@/services/audio/SoundManager";
 import { Mascot } from "@/components/cat/Mascot";
 import { useRef, useState } from "react";
 import { Pressable, View } from "react-native";
@@ -44,6 +45,7 @@ export function TransactionForm({
   const busy = useRef(false);
   const cats = w.categories.filter((x) => x.kind === kind);
   function key(k: string) {
+    play("key");
     fail("");
     if (k === "⌫") return setRaw((s) => s.slice(0, -1));
     const next = k === "." && !raw ? "0." : raw + k;
@@ -56,6 +58,8 @@ export function TransactionForm({
   function save() {
     if (busy.current) return;
     const amount = parseMoney(raw, c);
+    if (!amount) play("invalid");
+    if (!category && amount) play("missing");
     if (!amount)
       return fail(
         quip(!raw ? "empty" : amount === 0 ? "zero" : "invalid") +
@@ -102,8 +106,9 @@ export function TransactionForm({
                 ).length > 1
               ? "food"
               : kind;
+    play(event);
     say(quip(event), event);
-    router.dismissAll();
+    if (back) router.dismissAll();
     router.navigate("/");
   }
   return (

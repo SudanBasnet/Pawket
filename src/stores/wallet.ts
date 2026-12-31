@@ -1,3 +1,4 @@
+import { configure, play } from "@/services/audio/SoundManager";
 import { openDatabaseSync } from "expo-sqlite";
 import { Alert } from "react-native";
 import { create } from "zustand";
@@ -16,6 +17,7 @@ export const useWallet = create<{
 }>(() => ({ data: initial(), loaded: false, failed: false, message: "" }));
 let repo: ReturnType<typeof repository>;
 function publish(w: Wallet) {
+  configure(w.settings);
   appearance.setState({
     theme: w.settings.theme,
     reduced: w.settings.reduced || w.settings.mode === "Professional",
@@ -53,7 +55,10 @@ export function write(
     return false;
   }
 }
-export const preferences = (patch: Partial<Preferences>) =>
-  write((w) => ({ ...w, settings: { ...w.settings, ...patch } }));
+export const preferences = (patch: Partial<Preferences>) => {
+  const saved = write((w) => ({ ...w, settings: { ...w.settings, ...patch } }));
+  if (saved) play("settings");
+  return saved;
+};
 export const say = (message: string, event?: string) =>
   useWallet.setState({ message, event });

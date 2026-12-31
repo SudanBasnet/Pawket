@@ -1,3 +1,4 @@
+import { play } from "@/services/audio/SoundManager";
 import { Alert } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { Button, Card, Hint, Screen, Txt } from "@/components/common/ui";
@@ -51,6 +52,7 @@ export default function Details() {
                     transactions: w.transactions.filter((y) => y.id !== id),
                   }))
                 ) {
+                  play("deleted");
                   say(quip("deleted"));
                   router.back();
                 }

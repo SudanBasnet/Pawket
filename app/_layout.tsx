@@ -1,3 +1,4 @@
+import { startSound } from "@/services/audio/SoundManager";
 import { Stack } from "expo-router";
 import { useEffect } from "react";
 import { ActivityIndicator } from "react-native";
@@ -24,6 +25,7 @@ export default function Layout() {
     started = useWallet((s) => s.data.settings.ready);
   useEffect(() => {
     boot();
+    return startSound();
   }, []);
   if (failed)
     return (
@@ -52,6 +54,7 @@ export default function Layout() {
             "transactions/details",
             "transactions/edit",
             "settings/categories",
+            "settings/sound",
           ].map((name) => (
             <Stack.Screen key={name} name={name} />
           ))}

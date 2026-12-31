@@ -38,6 +38,11 @@ export default function Settings() {
         kind="soft"
         onPress={() => router.push("/settings/categories")}
       />
+      <Button
+        label="Sound & play"
+        kind="soft"
+        onPress={() => router.push("/settings/sound")}
+      />
     </Screen>
   );
 }

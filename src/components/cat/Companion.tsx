@@ -1,3 +1,4 @@
+import { play } from "@/services/audio/SoundManager";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
@@ -99,6 +100,21 @@ function Active({ hour }: { hour: number }) {
         }),
       );
       if (blocked) return;
+      play(
+        next === "pet" || next === "purr"
+          ? "purr"
+          : next === "sleep"
+            ? "sleep"
+            : next === "legendary"
+              ? "legendary"
+              : next === "away" || next === "annoy"
+                ? "annoy"
+                : next === "dance"
+                  ? "dance"
+                  : next === "meow" || next === "ignore"
+                    ? "meow"
+                    : "jump",
+      );
       until.current = now + 450;
       say("");
       set({ action: next, cycle: cycle + 1 });
@@ -141,6 +157,20 @@ function Active({ hour }: { hour: number }) {
             accessibilityHint="Tap, double tap, hold or stroke across"
             onAccessibilityTap={() => interact(1)}
           >
+            {(action === "money" ||
+              action === "legendary" ||
+              (w.settings.mode === "Chaos" && action !== "idle")) && (
+              <Txt
+                style={{ position: "absolute", top: -2, right: 0 }}
+                size={22}
+              >
+                {action === "money"
+                  ? "💸"
+                  : action === "legendary"
+                    ? "🏆"
+                    : "✨"}
+              </Txt>
+            )}
             <Mascot action={action} mood={mood} cycle={cycle} size={132} />
           </View>
         </GestureDetector>
