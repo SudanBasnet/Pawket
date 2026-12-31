@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { Alert } from "react-native";
+import { Platform } from "react-native";
+import { Alert } from "@/services/alerts";
 import { router } from "expo-router";
 import { Button, Card, Field, Hint, Screen, Txt } from "@/components/common/ui";
 import { useWallet, write } from "@/stores/wallet";
@@ -76,7 +77,14 @@ export default function BackupScreen() {
           Files can include sensitive financial information and notes. Save them
           somewhere private. Back up before uninstalling or switching devices.
         </Hint>
-        <Button label="Share full JSON backup" onPress={() => file("json")} />
+        <Button
+          label={
+            Platform.OS === "web"
+              ? "Download JSON backup"
+              : "Share full JSON backup"
+          }
+          onPress={() => file("json")}
+        />
         <Button
           label="Export transactions as CSV"
           kind="soft"

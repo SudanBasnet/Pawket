@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Image } from "react-native";
+import { Image, Platform } from "react-native";
 import {
   Button,
   Card,
@@ -109,8 +109,9 @@ export default function Intro() {
         </Hint>
       </Card>
       <Hint>
-        Your financial data stays on this device. Export a backup before
-        uninstalling or changing phones.
+        {Platform.OS === "web"
+          ? "Your wallet stays in this browser. Download a backup before clearing site data or switching browsers."
+          : "Your financial data stays on this device. Export a backup before uninstalling or changing phones."}
       </Hint>
       {!!error && (
         <Txt accessibilityRole="alert" color={t.red}>

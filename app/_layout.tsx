@@ -1,7 +1,7 @@
 import { Privacy } from "@/components/common/Privacy";
 import { Celebration } from "@/components/animations/Celebration";
 import { visit, useWallet, boot } from "@/stores/wallet";
-import { AppState, ActivityIndicator } from "react-native";
+import { AppState, ActivityIndicator, Platform } from "react-native";
 import { startSound } from "@/services/audio/SoundManager";
 import { Stack } from "expo-router";
 import { useEffect } from "react";
@@ -24,9 +24,11 @@ export default function Layout() {
     failed = useWallet((s) => s.failed),
     started = useWallet((s) => s.data.settings.ready);
   useEffect(() => {
-    boot();
-    return startSound();
+    void boot();
   }, []);
+  useEffect(() => {
+    if (loaded) return startSound();
+  }, [loaded]);
   useEffect(() => {
     if (!started) return;
     visit();
@@ -38,7 +40,12 @@ export default function Layout() {
   if (failed)
     return (
       <Screen title="Wallet unavailable">
-        <Hint>Couldn’t read local storage. Your data has not been reset.</Hint>
+        <Hint>
+          Couldn’t read local storage. Your data has not been reset.{" "}
+          {Platform.OS === "web"
+            ? "Close other Pawket tabs, use a regular browser window on localhost or HTTPS and retry."
+            : ""}
+        </Hint>
         <Button label="Retry" onPress={boot} />
       </Screen>
     );

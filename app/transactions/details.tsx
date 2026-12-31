@@ -1,5 +1,5 @@
 import { play } from "@/services/audio/SoundManager";
-import { Alert } from "react-native";
+import { Alert } from "@/services/alerts";
 import { router, useLocalSearchParams } from "expo-router";
 import { Button, Card, Hint, Screen, Txt } from "@/components/common/ui";
 import { money } from "@/features/finance";

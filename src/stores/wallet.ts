@@ -1,8 +1,8 @@
 import { badges, reward } from "@/features/achievements";
 import { count } from "@/features/cat/engine";
 import { configure, play } from "@/services/audio/SoundManager";
-import { openDatabaseSync } from "expo-sqlite";
-import { Alert } from "react-native";
+import { openDatabaseAsync } from "expo-sqlite";
+import { Alert } from "@/services/alerts";
 import { create } from "zustand";
 import { repository } from "@/database/repositories/wallet";
 import { initial, type Preferences, type Wallet } from "@/database/schema";
@@ -28,10 +28,13 @@ function publish(w: Wallet) {
   });
   useWallet.setState({ data: w, loaded: true, failed: false });
 }
-export function boot() {
+let opening = false;
+export async function boot() {
+  if (opening) return;
+  opening = true;
   try {
     repo = repository(
-      openDatabaseSync(demo ? "pawket-demo.db" : "pawket.db"),
+      await openDatabaseAsync(demo ? "pawket-demo.db" : "pawket.db"),
       badges.map((b) => b.id),
     );
     const data = repo.load();
@@ -44,6 +47,8 @@ export function boot() {
     } else publish(data);
   } catch {
     useWallet.setState({ failed: true });
+  } finally {
+    opening = false;
   }
 }
 export function write(

@@ -1,4 +1,5 @@
-import { Alert } from "react-native";
+import { Platform } from "react-native";
+import { Alert } from "@/services/alerts";
 import { authenticate } from "@/services/authentication";
 import { router } from "expo-router";
 import {
@@ -23,23 +24,33 @@ export default function Settings() {
           value={p.hidden}
           change={(hidden) => preferences({ hidden })}
         />
-        <Toggle
-          label="Biometric app lock"
-          value={p.lock}
-          change={async (lock) => {
-            if (await authenticate(lock)) preferences({ lock });
-            else
-              Alert.alert(
-                "Lock unchanged",
-                "Use a device with enrolled Face ID or fingerprint. Authentication must succeed before changing this setting.",
-              );
-          }}
-        />
-        <Hint>
-          Locks when Pawket enters the background. Device passcode fallback may
-          be available. The lock protects app access. Files and database
-          contents are not encrypted by Pawket.
-        </Hint>
+        {Platform.OS === "web" ? (
+          <Hint>
+            This wallet is stored in this browser. Clearing site data removes
+            it. Export a backup first. Biometric lock is available in the mobile
+            app.
+          </Hint>
+        ) : (
+          <>
+            <Toggle
+              label="Biometric app lock"
+              value={p.lock}
+              change={async (lock) => {
+                if (await authenticate(lock)) preferences({ lock });
+                else
+                  Alert.alert(
+                    "Lock unchanged",
+                    "Use a device with enrolled Face ID or fingerprint. Authentication must succeed before changing this setting.",
+                  );
+              }}
+            />
+            <Hint>
+              Locks when Pawket enters the background. Device passcode fallback
+              may be available. The lock protects app access. Files and database
+              contents are not encrypted by Pawket.
+            </Hint>
+          </>
+        )}
       </Card>
       <Card>
         <Txt bold>Wallet currency</Txt>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert } from "react-native";
+import { Alert } from "@/services/alerts";
 import {
   Button,
   Card,

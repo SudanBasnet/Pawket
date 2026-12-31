@@ -3,7 +3,7 @@
     "name": "Pawket",
     "slug": "pawket",
     "scheme": "pawket",
-    "platforms": ["ios", "android"],
+    "platforms": ["ios", "android", "web"],
     "version": "1.0.0",
     "userInterfaceStyle": "automatic",
     "icon": "./assets/icons/icon.png",
@@ -50,6 +50,11 @@
         }
       ],
       "expo-asset"
-    ]
+    ],
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/icons/icon.png"
+    }
   }
 }

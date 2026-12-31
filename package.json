@@ -10,10 +10,15 @@
     "lint": "eslint app src tests",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.ts",
-    "check": "npm run typecheck && npm run lint && npm test"
+    "check": "npm run typecheck && npm run lint && npm test",
+    "web:dev": "expo start --web --localhost --port 8083",
+    "build:web": "expo export --platform web --output-dir dist/web",
+    "web": "npm run build:web && npm run preview:web",
+    "preview:web": "node scripts/serve-web.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/nunito": "^0.4.2",
+    "@expo/metro-runtime": "~58.0.19",
     "@react-native-community/datetimepicker": "9.2.1",
     "@react-native-community/slider": "5.2.1",
     "expo": "~58.1.5",
@@ -44,6 +49,7 @@
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.31.0",
     "react-native-svg": "15.16.0",
+    "react-native-web": "^0.21.4",
     "react-native-worklets": "0.13.3",
     "zod": "^4.6.7",
     "zustand": "^5.1.1"
