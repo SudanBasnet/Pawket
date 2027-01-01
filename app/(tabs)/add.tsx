@@ -1,4 +1,5 @@
-import { Screen } from "@/components/common/ui";
-export default function Page() {
-  return <Screen title="Add transaction" />;
+import { useIsFocused } from "expo-router/react-navigation";
+import { TransactionForm } from "@/components/transactions/Form";
+export default function Add() {
+  return useIsFocused() ? <TransactionForm /> : null;
 }

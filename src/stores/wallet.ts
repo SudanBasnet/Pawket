@@ -12,6 +12,7 @@ export const useWallet = create<{
   loaded: boolean;
   failed: boolean;
   message: string;
+  event?: string;
 }>(() => ({ data: initial(), loaded: false, failed: false, message: "" }));
 let repo: ReturnType<typeof repository>;
 function publish(w: Wallet) {
@@ -54,4 +55,5 @@ export function write(
 }
 export const preferences = (patch: Partial<Preferences>) =>
   write((w) => ({ ...w, settings: { ...w.settings, ...patch } }));
-export const say = (message: string) => useWallet.setState({ message });
+export const say = (message: string, event?: string) =>
+  useWallet.setState({ message, event });
