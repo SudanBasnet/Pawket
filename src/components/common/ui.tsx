@@ -1,3 +1,4 @@
+import { play } from "@/services/audio/SoundManager";
 import { type PropsWithChildren, type ReactNode } from "react";
 import {
   KeyboardAvoidingView,
@@ -111,7 +112,10 @@ export function Button({
       accessibilityRole="button"
       disabled={disabled}
       accessibilityState={{ disabled }}
-      onPress={onPress}
+      onPress={() => {
+        play(label === "Cancel" ? "cancel" : "button");
+        onPress();
+      }}
       style={({ pressed }) => ({
         flex: flex ? 1 : undefined,
         borderRadius: 17,
@@ -157,7 +161,10 @@ export function IconButton({
         alignItems: "center",
         justifyContent: "center",
       }}
-      onPress={onPress}
+      onPress={() => {
+        play(label === "Cancel" ? "cancel" : "button");
+        onPress();
+      }}
     >
       <Icon color={t.ink} size={22} />
     </Pressable>
@@ -258,7 +265,10 @@ export function Choices<T extends string>({
           key={x}
           accessibilityRole="button"
           accessibilityState={{ selected: value === x }}
-          onPress={() => change(x)}
+          onPress={() => {
+            play("button");
+            change(x);
+          }}
           style={{
             paddingHorizontal: 13,
             minHeight: 44,

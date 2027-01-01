@@ -1,3 +1,6 @@
+import { badges, reward } from "@/features/achievements";
+import { count } from "@/features/cat/engine";
+import { configure, play } from "@/services/audio/SoundManager";
 import { openDatabaseSync } from "expo-sqlite";
 import { Alert } from "react-native";
 import { create } from "zustand";
@@ -13,9 +16,11 @@ export const useWallet = create<{
   failed: boolean;
   message: string;
   event?: string;
+  award?: string;
 }>(() => ({ data: initial(), loaded: false, failed: false, message: "" }));
 let repo: ReturnType<typeof repository>;
 function publish(w: Wallet) {
+  configure(w.settings);
   appearance.setState({
     theme: w.settings.theme,
     reduced: w.settings.reduced || w.settings.mode === "Professional",
@@ -24,7 +29,10 @@ function publish(w: Wallet) {
 }
 export function boot() {
   try {
-    repo = repository(openDatabaseSync("pawket.db"));
+    repo = repository(
+      openDatabaseSync("pawket.db"),
+      badges.map((b) => b.id),
+    );
     publish(repo.load());
   } catch {
     useWallet.setState({ failed: true });
@@ -43,7 +51,17 @@ export function write(
         ...next,
         daily_activity: [...next.daily_activity, { id: day() }],
       };
-    publish(repo.save(next, replace ? undefined : old));
+    const result =
+      replace || !next.settings.ready
+        ? { wallet: next, unlocked: [] }
+        : reward(next);
+    publish(repo.save(result.wallet, replace ? undefined : old));
+    if (replace) useWallet.setState({ award: "", message: "" });
+    if (result.unlocked.length)
+      useWallet.setState({
+        award: result.unlocked.map((b) => b.title).join(" · "),
+      });
+
     return true;
   } catch {
     Alert.alert(
@@ -53,7 +71,21 @@ export function write(
     return false;
   }
 }
-export const preferences = (patch: Partial<Preferences>) =>
-  write((w) => ({ ...w, settings: { ...w.settings, ...patch } }));
+export const preferences = (patch: Partial<Preferences>) => {
+  const saved = write((w) => ({ ...w, settings: { ...w.settings, ...patch } }));
+  if (saved) play("settings");
+  return saved;
+};
 export const say = (message: string, event?: string) =>
   useWallet.setState({ message, event });
+
+export function visit() {
+  const hour = new Date().getHours();
+  if (!useWallet.getState().data.settings.ready) return;
+  write((w) =>
+    count(w, {
+      night: hour >= 22 || hour < 4 ? 1 : 0,
+      early: hour >= 4 && hour < 7 ? 1 : 0,
+    }),
+  );
+}

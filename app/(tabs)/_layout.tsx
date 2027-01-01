@@ -1,3 +1,4 @@
+import { play } from "@/services/audio/SoundManager";
 import { Tabs } from "expo-router";
 import { View } from "react-native";
 import {
@@ -19,6 +20,7 @@ export default function Navigation() {
   const t = useTheme();
   return (
     <Tabs
+      screenListeners={{ tabPress: () => play("navigate") }}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: t.primary,

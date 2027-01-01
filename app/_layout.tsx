@@ -1,6 +1,9 @@
+import { Celebration } from "@/components/animations/Celebration";
+import { visit, useWallet, boot } from "@/stores/wallet";
+import { AppState, ActivityIndicator } from "react-native";
+import { startSound } from "@/services/audio/SoundManager";
 import { Stack } from "expo-router";
 import { useEffect } from "react";
-import { ActivityIndicator } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import {
@@ -10,7 +13,6 @@ import {
   Nunito_900Black,
 } from "@expo-google-fonts/nunito";
 import { useTheme } from "@/theme";
-import { useWallet, boot } from "@/stores/wallet";
 import { Screen, Button, Hint } from "@/components/common/ui";
 export default function Layout() {
   const [ready, error] = useFonts({
@@ -24,7 +26,16 @@ export default function Layout() {
     started = useWallet((s) => s.data.settings.ready);
   useEffect(() => {
     boot();
+    return startSound();
   }, []);
+  useEffect(() => {
+    if (!started) return;
+    visit();
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") visit();
+    });
+    return () => sub.remove();
+  }, [started]);
   if (failed)
     return (
       <Screen title="Wallet unavailable">
@@ -52,11 +63,17 @@ export default function Layout() {
             "transactions/details",
             "transactions/edit",
             "settings/categories",
+            "achievements/index",
+            "achievements/closet",
+            "budgets/index",
+            "savings/index",
+            "settings/sound",
           ].map((name) => (
             <Stack.Screen key={name} name={name} />
           ))}
         </Stack.Protected>
       </Stack>
+      <Celebration />
     </GestureHandlerRootView>
   );
 }

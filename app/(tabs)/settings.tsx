@@ -38,6 +38,31 @@ export default function Settings() {
         kind="soft"
         onPress={() => router.push("/settings/categories")}
       />
+      <Button
+        label="Sound & play"
+        kind="soft"
+        onPress={() => router.push("/settings/sound")}
+      />
+      <Button
+        label="Monthly budgets"
+        kind="soft"
+        onPress={() => router.push("/budgets")}
+      />
+      <Button
+        label="Savings goals"
+        kind="soft"
+        onPress={() => router.push("/savings")}
+      />
+      <Button
+        label="Achievements"
+        kind="soft"
+        onPress={() => router.push("/achievements")}
+      />
+      <Button
+        label="Cat studio"
+        kind="soft"
+        onPress={() => router.push("/achievements/closet")}
+      />
     </Screen>
   );
 }
