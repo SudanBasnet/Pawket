@@ -1,6 +1,7 @@
 import { Pressable, View } from "react-native";
 import { router } from "expo-router";
-import { ArrowDownLeft, ArrowUpRight } from "lucide-react-native";
+import ArrowDownLeft from "lucide-react-native/icons/arrow-down-left";
+import ArrowUpRight from "lucide-react-native/icons/arrow-up-right";
 import { Hint, Row, Txt } from "@/components/common/ui";
 import type { Entry } from "@/database/schema";
 import { money } from "@/features/finance";

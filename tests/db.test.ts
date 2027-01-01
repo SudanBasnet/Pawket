@@ -1,26 +1,8 @@
-import { DatabaseSync } from "node:sqlite";
+import { connection } from "./sqlite";
 import test from "node:test";
 import assert from "node:assert/strict";
-import type { Database } from "@/database/migrations";
 import { repository } from "@/database/repositories/wallet";
 import { ledger } from "@/features/finance";
-export function connection(sql = new DatabaseSync(":memory:")): Database {
-  return {
-    execSync: (s) => sql.exec(s),
-    getAllSync: <T>(s: string) => sql.prepare(s).all() as T[],
-    runSync: (s, ...args) => sql.prepare(s).run(...args),
-    withTransactionSync: (fn) => {
-      sql.exec("BEGIN");
-      try {
-        fn();
-        sql.exec("COMMIT");
-      } catch (e) {
-        sql.exec("ROLLBACK");
-        throw e;
-      }
-    },
-  };
-}
 test("migration, seed, insert, reload, edit, rollback and delete", () => {
   const db = connection(),
     repo = repository(db);

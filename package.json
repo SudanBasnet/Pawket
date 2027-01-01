@@ -10,13 +10,20 @@
     "lint": "eslint app src tests",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.ts",
-    "check": "npm run typecheck && npm run lint && npm test"
+    "check": "npm run typecheck && npm run lint && npm test",
+    "web:dev": "expo start --web --localhost --port 8083",
+    "build:web": "expo export --platform web --output-dir dist/web && node scripts/cache-web.mjs",
+    "web": "npm run build:web && npm run preview:web",
+    "preview:web": "node scripts/serve-web.mjs",
+    "test:web": "npm run build:web && playwright test"
   },
   "dependencies": {
     "@expo-google-fonts/nunito": "^0.4.2",
+    "@expo/metro-runtime": "~58.0.19",
     "@react-native-community/datetimepicker": "9.2.1",
     "@react-native-community/slider": "5.2.1",
     "expo": "~58.1.5",
+    "expo-asset": "~58.0.21",
     "expo-audio": "~58.0.12",
     "expo-constants": "~58.0.16",
     "expo-dev-client": "~58.0.23",
@@ -43,11 +50,13 @@
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.31.0",
     "react-native-svg": "15.16.0",
+    "react-native-web": "^0.21.4",
     "react-native-worklets": "0.13.3",
     "zod": "^4.6.7",
     "zustand": "^5.1.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@resvg/resvg-js": "^2.6.2",
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",

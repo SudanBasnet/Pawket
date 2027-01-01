@@ -1,9 +1,10 @@
+import { useClock } from "@/hooks/useClock";
 import { play } from "@/services/audio/SoundManager";
 import { Mascot } from "@/components/cat/Mascot";
 import { useRef, useState } from "react";
 import { Pressable, View } from "react-native";
 import { router } from "expo-router";
-import { Delete } from "lucide-react-native";
+import Delete from "lucide-react-native/icons/delete";
 import {
   Button,
   Card,
@@ -24,24 +25,29 @@ export function TransactionForm({
   duplicate = false,
   income = false,
   back = false,
+  reset,
 }: {
   entry?: Entry;
   duplicate?: boolean;
   income?: boolean;
   back?: boolean;
+  reset?: () => void;
 }) {
   const w = useWallet((s) => s.data),
     t = useTheme(),
-    c = w.settings.currency,
+    c = entry?.currency ?? w.settings.currency,
     editing = entry && !duplicate;
   const [kind, setKind] = useState<Entry["kind"]>(
       entry?.kind ?? (income ? "Income" : "Expense"),
     ),
     [raw, setRaw] = useState(entry ? decimal(entry.amount, c) : ""),
     [note, setNote] = useState(entry?.note ?? ""),
-    [date, setDate] = useState(editing ? entry.date : localTime()),
+    [chosenDate, setDate] = useState(editing ? entry.date : ""),
     [category, select] = useState(entry?.category ?? ""),
     [error, fail] = useState("");
+  const now = useClock();
+  const date = chosenDate || localTime(now);
+  const [expanded, expand] = useState(false);
   const busy = useRef(false);
   const cats = w.categories.filter((x) => x.kind === kind);
   function key(k: string) {
@@ -59,13 +65,14 @@ export function TransactionForm({
     if (busy.current) return;
     const amount = parseMoney(raw, c);
     if (!amount) play("invalid");
-    if (!category && amount) play("missing");
+    if (!cats.some((x) => x.id === category) && amount) play("missing");
     if (!amount)
       return fail(
         quip(!raw ? "empty" : amount === 0 ? "zero" : "invalid") +
           " Enter an amount above zero.",
       );
-    if (!category) return fail(quip("category") + " Select a category.");
+    if (!cats.some((x) => x.id === category))
+      return fail(quip("category") + " Select a category.");
     const tx = {
       id: editing ? entry.id : uid(),
       kind,
@@ -109,6 +116,7 @@ export function TransactionForm({
     play(event);
     say(quip(event), event);
     if (back) router.dismissAll();
+    else reset?.();
     router.navigate("/");
   }
   return (
@@ -175,9 +183,18 @@ export function TransactionForm({
         ))}
       </View>
       <Choices
-        items={cats.map((x) => x.name)}
+        more={expanded ? undefined : () => expand(true)}
+        items={[
+          ...cats
+            .filter((x, i) => expanded || i < 4 || x.id === category)
+            .map((x) => x.name),
+        ]}
         value={cats.find((x) => x.id === category)?.name ?? ""}
-        change={(v) => select(cats.find((x) => x.name === v)!.id)}
+        change={(v) => {
+          select(cats.find((x) => x.name === v)!.id);
+          fail("");
+          expand(false);
+        }}
       />
       {!!error && (
         <Row>
@@ -205,7 +222,13 @@ export function TransactionForm({
       <Button
         label="Cancel"
         kind="soft"
-        onPress={() => (back ? router.back() : router.navigate("/"))}
+        onPress={() => {
+          if (back) router.back();
+          else {
+            reset?.();
+            router.navigate("/");
+          }
+        }}
       />
     </Screen>
   );

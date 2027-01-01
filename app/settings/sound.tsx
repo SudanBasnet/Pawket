@@ -1,3 +1,4 @@
+import { Platform } from "react-native";
 import { useState } from "react";
 import Slider from "@react-native-community/slider";
 import {
@@ -60,14 +61,16 @@ export default function Sound() {
         />
       </Card>
       <Card>
-        {(Object.keys(options) as (keyof typeof options)[]).map((key) => (
-          <Toggle
-            key={key}
-            label={options[key]}
-            value={p[key]}
-            change={(v) => preferences({ [key]: v })}
-          />
-        ))}
+        {(Object.keys(options) as (keyof typeof options)[])
+          .filter((key) => key !== "haptics" || Platform.OS !== "web")
+          .map((key) => (
+            <Toggle
+              key={key}
+              label={options[key]}
+              value={p[key]}
+              change={(v) => preferences({ [key]: v })}
+            />
+          ))}
       </Card>
     </Screen>
   );

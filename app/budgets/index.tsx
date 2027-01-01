@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert } from "react-native";
+import { Alert } from "@/services/alerts";
 import {
   Button,
   Card,
@@ -19,9 +19,10 @@ export default function Budgets() {
     { budgets, c, format } = ledger(w),
     t = useTheme();
   const cats = w.categories.filter((x) => x.kind === "Expense");
+  const overall = budgets.find((b) => !b.category);
   const [category, select] = useState<string | null>(null),
-    [raw, set] = useState(""),
-    [threshold, warn] = useState("80");
+    [raw, set] = useState(overall ? decimal(overall.amount, c) : ""),
+    [threshold, warn] = useState(String(overall?.threshold ?? 80));
   const current = budgets.find((b) => b.category === category);
   function pick(id: string | null) {
     const b = budgets.find((x) => x.category === id);

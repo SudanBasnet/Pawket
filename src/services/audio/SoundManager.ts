@@ -1,4 +1,4 @@
-import { AppState } from "react-native";
+import { AppState, Platform } from "react-native";
 import {
   createAudioPlayer,
   setAudioModeAsync,
@@ -34,7 +34,7 @@ export function play(event: Event) {
   if (minor && (now - last < 75 || now - lastMajor < 700)) return;
   last = now;
   if (!minor) lastMajor = now;
-  if (prefs.haptics)
+  if (Platform.OS !== "web" && prefs.haptics)
     void (
       event === "award" || event === "goal"
         ? Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
@@ -66,7 +66,7 @@ export function startSound() {
     .then(() => {
       if (mounted) {
         ready = true;
-        play("open");
+        if (Platform.OS !== "web") play("open");
       }
     })
     .catch(() => {});

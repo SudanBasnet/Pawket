@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Pressable, View } from "react-native";
-import LottieView from "lottie-react-native";
+import { Confetti } from "./Confetti";
 import { useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Card, Txt } from "@/components/common/ui";
@@ -45,12 +45,7 @@ export function Celebration() {
           pointerEvents="none"
           style={{ position: "absolute", width: "100%" }}
         >
-          <LottieView
-            autoPlay
-            loop={false}
-            source={require("../../../assets/animations/confetti.json")}
-            style={{ position: "absolute", width: "100%", height: 160 }}
-          />
+          <Confetti />
         </View>
       )}
     </View>
